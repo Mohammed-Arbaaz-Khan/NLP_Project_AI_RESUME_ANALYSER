@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV Mint | AI Resume Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="grain"></div>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>CV Mint</h1>
+          <p>Upload a resume, paste a job description, and get AI-grade ATS + impact insights.</p>
+        </div>
+        <div class="badges">
+          <span class="badge">ATS Optimization</span>
+          <span class="badge">Skill Gap Detection</span>
+          <span class="badge">Bullet Rewrites</span>
+        </div>
+      </header>
+
+      <section class="layout">
+        <aside class="panel input-panel">
+          <h2>Input</h2>
+          <label class="field-label" for="resumeFile">Resume File (.pdf, .docx, .txt)</label>
+          <input id="resumeFile" type="file" accept=".pdf,.doc,.docx,.txt" />
+
+          <div class="grid two-cols settings-grid">
+            <div>
+              <label class="field-label" for="roleTrack">Role Track</label>
+              <select id="roleTrack">
+                <option value="engineering">Engineering</option>
+                <option value="data">Data / AI</option>
+                <option value="product">Product</option>
+                <option value="design">Design</option>
+                <option value="marketing">Marketing</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="seniority">Seniority</label>
+              <select id="seniority">
+                <option value="entry">Entry</option>
+                <option value="mid" selected>Mid</option>
+                <option value="senior">Senior</option>
+                <option value="lead">Lead</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="strictMode">
+            <input id="strictMode" type="checkbox" />
+            <span>Strict ATS mode (penalize weak structure more aggressively)</span>
+          </label>
+
+          <div class="inline-actions">
+            <button id="useSampleBtn" class="ghost">Use Demo Resume</button>
+            <button id="clearBtn" class="ghost">Clear</button>
+          </div>
+
+          <label class="field-label" for="resumeText">Resume Text</label>
+          <textarea id="resumeText" placeholder="Paste resume text here..."></textarea>
+
+          <label class="field-label" for="jobText">Target Job Description (optional but recommended)</label>
+          <textarea id="jobText" placeholder="Paste the job description to compare keyword and skill alignment..."></textarea>
+
+          <button id="analyzeBtn" class="primary">Analyze Resume</button>
+          <p id="statusText" class="status">Ready.</p>
+        </aside>
+
+        <section class="panel results-panel">
+          <h2>Analysis</h2>
+
+          <div class="score-strip">
+            <div class="score-ring" id="scoreRing" aria-label="Overall score">
+              <svg viewBox="0 0 140 140">
+                <circle class="track" cx="70" cy="70" r="60"></circle>
+                <circle class="progress" cx="70" cy="70" r="60"></circle>
+              </svg>
+              <div class="score-content">
+                <span id="overallScore">0</span>
+                <small>Overall</small>
+              </div>
+            </div>
+
+            <div class="breakdown" id="scoreBreakdown">
+              <div class="metric-card"><p>ATS</p><strong>0</strong></div>
+              <div class="metric-card"><p>Relevance</p><strong>0</strong></div>
+              <div class="metric-card"><p>Impact</p><strong>0</strong></div>
+              <div class="metric-card"><p>Clarity</p><strong>0</strong></div>
+              <div class="metric-card"><p>Keywords</p><strong>0</strong></div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3>Competency Map</h3>
+            <canvas id="radarCanvas" width="520" height="320"></canvas>
+          </div>
+
+          <div class="grid two-cols">
+            <article class="card">
+              <h3>ATS Checklist</h3>
+              <ul id="atsChecklist" class="checklist"></ul>
+            </article>
+            <article class="card">
+              <h3>Missing Keywords</h3>
+              <div id="missingKeywords" class="chip-wrap"></div>
+            </article>
+          </div>
+
+          <div class="grid two-cols">
+            <article class="card">
+              <h3>Top Recommendations</h3>
+              <ol id="recommendations" class="recommendations"></ol>
+            </article>
+            <article class="card">
+              <h3>Bullet Rewrite Studio</h3>
+              <ul id="rewrittenBullets" class="rewrite-list"></ul>
+            </article>
+          </div>
+
+          <div class="grid two-cols">
+            <article class="card">
+              <h3>Risk Flags</h3>
+              <ul id="riskFlags" class="checklist"></ul>
+            </article>
+            <article class="card">
+              <h3>Tailored Additions</h3>
+              <ul id="tailoredAdditions" class="rewrite-list"></ul>
+            </article>
+          </div>
+
+          <article class="card">
+            <h3>Section Coverage</h3>
+            <div id="sectionCoverage" class="section-coverage"></div>
+          </article>
+
+          <article class="card">
+            <h3>Executive Snapshot</h3>
+            <div id="snapshot" class="snapshot"></div>
+          </article>
+
+          <div class="inline-actions">
+            <button id="downloadReportBtn" class="ghost">Download Report</button>
+            <button id="copySummaryBtn" class="ghost">Copy Summary</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="loadingOverlay" class="loading hidden" aria-live="polite">
+      <div class="loader"></div>
+      <p>Analyzing resume with multi-factor scoring...</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
